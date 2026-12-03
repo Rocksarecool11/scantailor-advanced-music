@@ -21,7 +21,8 @@ QImage ImageLoader::load(const QString& filePath, const int pageNum) {
   }
   return load(file, pageNum);
 }
-
+ return load(file, pageNum, filePath); 
+ 
 QImage ImageLoader::load(QIODevice& ioDev, const int pageNum) {
   if (TiffReader::canRead(ioDev)) {
     return TiffReader::readImage(ioDev, pageNum);
