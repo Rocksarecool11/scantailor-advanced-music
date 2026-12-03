@@ -8,6 +8,7 @@
 #include <QtGui/QImageReader>
 
 #include "ImageId.h"
+#include "PdfReader.h"
 #include "TiffReader.h"
 
 QImage ImageLoader::load(const ImageId& imageId) {
@@ -19,13 +20,20 @@ QImage ImageLoader::load(const QString& filePath, const int pageNum) {
   if (!file.open(QIODevice::ReadOnly)) {
     return QImage();
   }
-  return load(file, pageNum);
+  return load(filePath, file, pageNum);
 }
- return load(file, pageNum, filePath); 
- 
+
 QImage ImageLoader::load(QIODevice& ioDev, const int pageNum) {
+  return load(QString(), ioDev, pageNum);
+}
+
+QImage ImageLoader::load(const QString& filePath, QIODevice& ioDev, const int pageNum) {
   if (TiffReader::canRead(ioDev)) {
     return TiffReader::readImage(ioDev, pageNum);
+  }
+
+  if (!filePath.isEmpty() && PdfReader::canRead(filePath)) {
+    return PdfReader::readImage(filePath, pageNum);
   }
 
   if (pageNum != 0) {

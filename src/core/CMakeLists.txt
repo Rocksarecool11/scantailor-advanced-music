@@ -1,6 +1,7 @@
 set(common_ui_files
     ErrorWidget.ui)
-
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(POPPLER_QT5 REQUIRED IMPORTED_TARGET poppler-qt5)
 set(common_sources
     Application.cpp Application.h
     BackgroundExecutor.cpp BackgroundExecutor.h
@@ -46,6 +47,8 @@ set(common_sources
     ImageMetadataLoader.cpp ImageMetadataLoader.h
     TiffReader.cpp TiffReader.h
     TiffWriter.cpp TiffWriter.h
+    PdfMetadataLoader.cpp PdfMetadataLoader.h
+    PdfReader.cpp PdfReader.h
     PngMetadataLoader.cpp PngMetadataLoader.h
     TiffMetadataLoader.cpp TiffMetadataLoader.h
     JpegMetadataLoader.cpp JpegMetadataLoader.h
@@ -123,8 +126,9 @@ target_link_libraries(
     PRIVATE TIFF::TIFF PNG::PNG ZLIB::ZLIB JPEG::JPEG
     PUBLIC Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Xml Qt5::Network Qt5::OpenGL Qt5::Svg
     imageproc zones
-    fix_orientation page_split deskew select_content page_layout output)
-target_include_directories(core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+    fix_orientation page_split deskew hole_punch select_content page_layout output
+    PkgConfig::POPPLER_QT5)
+target_include_directories(core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" ${POPPLER_QT5_INCLUDE_DIRS})
 set_target_properties(core PROPERTIES AUTOUIC ON)
 
 translation_sources(scantailor ${common_sources} ${common_ui_files})
@@ -134,6 +138,7 @@ add_subdirectory(zones)
 add_subdirectory(tests)
 add_subdirectory(filters/fix_orientation)
 add_subdirectory(filters/page_split)
+add_subdirectory(filters/hole_punch)
 add_subdirectory(filters/deskew)
 add_subdirectory(filters/select_content)
 add_subdirectory(filters/page_layout)

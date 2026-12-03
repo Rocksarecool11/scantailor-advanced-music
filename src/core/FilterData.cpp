@@ -18,6 +18,12 @@ FilterData::FilterData(const FilterData& other, const ImageTransformation& xform
       m_xform(xform),
       m_imageParams(other.m_imageParams) {}
 
+FilterData::FilterData(const FilterData& other, const QImage& image)
+    : m_origImage(image),
+      m_grayImage(toGrayscale(m_origImage)),
+      m_xform(other.m_xform),
+      m_imageParams(other.m_imageParams) {}
+
 FilterData::FilterData(const FilterData& other) = default;
 
 imageproc::BinaryThreshold FilterData::bwThreshold() const {

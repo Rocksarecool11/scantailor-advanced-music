@@ -10,6 +10,7 @@
 #include "AbstractFilter.h"
 #include "NonCopyable.h"
 #include "filters/deskew/Filter.h"
+#include "filters/hole_punch/Filter.h"
 #include "filters/fix_orientation/Filter.h"
 #include "filters/output/Filter.h"
 #include "filters/page_layout/Filter.h"
@@ -47,6 +48,8 @@ class StageSequence {
 
   const std::shared_ptr<deskew::Filter>& deskewFilter() const { return m_deskewFilter; }
 
+  const std::shared_ptr<hole_punch::Filter>& holePunchFilter() const { return m_holePunchFilter; }
+
   const std::shared_ptr<select_content::Filter>& selectContentFilter() const { return m_selectContentFilter; }
 
   const std::shared_ptr<page_layout::Filter>& pageLayoutFilter() const { return m_pageLayoutFilter; }
@@ -59,6 +62,8 @@ class StageSequence {
 
   int deskewFilterIdx() const { return m_deskewFilterIdx; }
 
+  int holePunchFilterIdx() const { return m_holePunchFilterIdx; }
+
   int selectContentFilterIdx() const { return m_selectContentFilterIdx; }
 
   int pageLayoutFilterIdx() const { return m_pageLayoutFilterIdx; }
@@ -69,6 +74,7 @@ class StageSequence {
   std::shared_ptr<fix_orientation::Filter> m_fixOrientationFilter;
   std::shared_ptr<page_split::Filter> m_pageSplitFilter;
   std::shared_ptr<deskew::Filter> m_deskewFilter;
+  std::shared_ptr<hole_punch::Filter> m_holePunchFilter;
   std::shared_ptr<select_content::Filter> m_selectContentFilter;
   std::shared_ptr<page_layout::Filter> m_pageLayoutFilter;
   std::shared_ptr<output::Filter> m_outputFilter;
@@ -76,6 +82,7 @@ class StageSequence {
   int m_fixOrientationFilterIdx;
   int m_pageSplitFilterIdx;
   int m_deskewFilterIdx;
+  int m_holePunchFilterIdx;
   int m_selectContentFilterIdx;
   int m_pageLayoutFilterIdx;
   int m_outputFilterIdx;

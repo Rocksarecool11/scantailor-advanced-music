@@ -16,6 +16,8 @@ class ImageLoader {
   static QImage load(const ImageId& imageId);
 
   static QImage load(QIODevice& ioDev, int pageNum);
+
+  static QImage load(const QString& filePath, QIODevice& ioDev, int pageNum);
 };
 
 

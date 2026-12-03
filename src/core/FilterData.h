@@ -19,6 +19,8 @@ class FilterData {
 
   FilterData(const FilterData& other, const ImageTransformation& xform);
 
+  FilterData(const FilterData& other, const QImage& image);
+
   FilterData(const FilterData& other);
 
   imageproc::BinaryThreshold bwThreshold() const;

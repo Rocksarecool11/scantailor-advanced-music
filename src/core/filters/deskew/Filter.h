@@ -18,10 +18,10 @@ class QString;
 class PageSelectionAccessor;
 class ImageSettings;
 
-namespace select_content {
+namespace hole_punch {
 class Task;
 class CacheDrivenTask;
-}  // namespace select_content
+}  // namespace hole_punch
 
 namespace deskew {
 class OptionsWidget;
@@ -53,11 +53,11 @@ class Filter : public AbstractFilter {
   void loadDefaultSettings(const PageInfo& pageInfo) override;
 
   std::shared_ptr<Task> createTask(const PageId& pageId,
-                                   std::shared_ptr<select_content::Task> nextTask,
+                                   std::shared_ptr<hole_punch::Task> nextTask,
                                    bool batchProcessing,
                                    bool debug);
 
-  std::shared_ptr<CacheDrivenTask> createCacheDrivenTask(std::shared_ptr<select_content::CacheDrivenTask> nextTask);
+  std::shared_ptr<CacheDrivenTask> createCacheDrivenTask(std::shared_ptr<hole_punch::CacheDrivenTask> nextTask);
 
   OptionsWidget* optionsWidget();
 

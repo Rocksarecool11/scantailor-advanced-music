@@ -64,6 +64,8 @@
 #include "filters/deskew/Task.h"
 #include "filters/fix_orientation/CacheDrivenTask.h"
 #include "filters/fix_orientation/Task.h"
+#include "filters/hole_punch/CacheDrivenTask.h"
+#include "filters/hole_punch/Task.h"
 #include "filters/output/CacheDrivenTask.h"
 #include "filters/output/TabbedImageView.h"
 #include "filters/output/Task.h"
@@ -1940,6 +1942,7 @@ BackgroundTaskPtr MainWindow::createCompositeTask(const PageInfo& page,
   std::shared_ptr<fix_orientation::Task> fixOrientationTask;
   std::shared_ptr<page_split::Task> pageSplitTask;
   std::shared_ptr<deskew::Task> deskewTask;
+  std::shared_ptr<hole_punch::Task> holePunchTask;
   std::shared_ptr<select_content::Task> selectContentTask;
   std::shared_ptr<page_layout::Task> pageLayoutTask;
   std::shared_ptr<output::Task> outputTask;
@@ -1960,8 +1963,12 @@ BackgroundTaskPtr MainWindow::createCompositeTask(const PageInfo& page,
     selectContentTask = m_stages->selectContentFilter()->createTask(page.id(), pageLayoutTask, batch, debug);
     debug = false;
   }
+  if (lastFilterIdx >= m_stages->holePunchFilterIdx()) {
+    holePunchTask = m_stages->holePunchFilter()->createTask(page.id(), selectContentTask, batch, debug);
+    debug = false;
+  }
   if (lastFilterIdx >= m_stages->deskewFilterIdx()) {
-    deskewTask = m_stages->deskewFilter()->createTask(page.id(), selectContentTask, batch, debug);
+    deskewTask = m_stages->deskewFilter()->createTask(page.id(), holePunchTask, batch, debug);
     debug = false;
   }
   if (lastFilterIdx >= m_stages->pageSplitFilterIdx()) {
@@ -1981,6 +1988,7 @@ std::shared_ptr<CompositeCacheDrivenTask> MainWindow::createCompositeCacheDriven
   std::shared_ptr<fix_orientation::CacheDrivenTask> fixOrientationTask;
   std::shared_ptr<page_split::CacheDrivenTask> pageSplitTask;
   std::shared_ptr<deskew::CacheDrivenTask> deskewTask;
+  std::shared_ptr<hole_punch::CacheDrivenTask> holePunchTask;
   std::shared_ptr<select_content::CacheDrivenTask> selectContentTask;
   std::shared_ptr<page_layout::CacheDrivenTask> pageLayoutTask;
   std::shared_ptr<output::CacheDrivenTask> outputTask;
@@ -1994,8 +2002,11 @@ std::shared_ptr<CompositeCacheDrivenTask> MainWindow::createCompositeCacheDriven
   if (lastFilterIdx >= m_stages->selectContentFilterIdx()) {
     selectContentTask = m_stages->selectContentFilter()->createCacheDrivenTask(pageLayoutTask);
   }
+  if (lastFilterIdx >= m_stages->holePunchFilterIdx()) {
+    holePunchTask = m_stages->holePunchFilter()->createCacheDrivenTask(selectContentTask);
+  }
   if (lastFilterIdx >= m_stages->deskewFilterIdx()) {
-    deskewTask = m_stages->deskewFilter()->createCacheDrivenTask(selectContentTask);
+    deskewTask = m_stages->deskewFilter()->createCacheDrivenTask(holePunchTask);
   }
   if (lastFilterIdx >= m_stages->pageSplitFilterIdx()) {
     pageSplitTask = m_stages->pageSplitFilter()->createCacheDrivenTask(deskewTask);

@@ -18,6 +18,6 @@ set(sources
     Utils.cpp Utils.h)
 
 add_library(deskew STATIC ${sources} ${ui_files})
-target_link_libraries(deskew PUBLIC core)
+target_link_libraries(deskew PUBLIC core hole_punch)
 
 translation_sources(scantailor ${sources} ${ui_files})

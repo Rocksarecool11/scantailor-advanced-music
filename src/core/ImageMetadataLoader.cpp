@@ -11,6 +11,7 @@
 #include "JpegMetadataLoader.h"
 #include "PngMetadataLoader.h"
 #include "TiffMetadataLoader.h"
+#include "PdfMetadataLoader.h"
 
 ImageMetadataLoader::LoaderList ImageMetadataLoader::m_sLoaders;
 
@@ -22,6 +23,7 @@ ImageMetadataLoader::StaticInit::StaticInit() {
   registerLoader(std::make_shared<JpegMetadataLoader>());
   registerLoader(std::make_shared<PngMetadataLoader>());
   registerLoader(std::make_shared<TiffMetadataLoader>());
+  registerLoader(std::make_shared<PdfMetadataLoader>());
 }
 
 ImageMetadataLoader::StaticInit ImageMetadataLoader::m_staticInit;

@@ -13,7 +13,7 @@ class PageInfo;
 class AbstractFilterDataCollector;
 class ImageTransformation;
 
-namespace select_content {
+namespace hole_punch {
 class CacheDrivenTask;
 }
 
@@ -24,14 +24,14 @@ class CacheDrivenTask {
   DECLARE_NON_COPYABLE(CacheDrivenTask)
 
  public:
-  CacheDrivenTask(std::shared_ptr<Settings> settings, std::shared_ptr<select_content::CacheDrivenTask> nextTask);
+  CacheDrivenTask(std::shared_ptr<Settings> settings, std::shared_ptr<hole_punch::CacheDrivenTask> nextTask);
 
   virtual ~CacheDrivenTask();
 
   void process(const PageInfo& pageInfo, AbstractFilterDataCollector* collector, const ImageTransformation& xform);
 
  private:
-  std::shared_ptr<select_content::CacheDrivenTask> m_nextTask;
+  std::shared_ptr<hole_punch::CacheDrivenTask> m_nextTask;
   std::shared_ptr<Settings> m_settings;
 };
 }  // namespace deskew

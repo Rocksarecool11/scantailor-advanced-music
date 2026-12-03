@@ -10,6 +10,7 @@ StageSequence::StageSequence(const std::shared_ptr<ProjectPages>& pages,
     : m_fixOrientationFilter(std::make_shared<fix_orientation::Filter>(pageSelectionAccessor)),
       m_pageSplitFilter(std::make_shared<page_split::Filter>(pages, pageSelectionAccessor)),
       m_deskewFilter(std::make_shared<deskew::Filter>(pageSelectionAccessor)),
+      m_holePunchFilter(std::make_shared<hole_punch::Filter>(pageSelectionAccessor)),
       m_selectContentFilter(std::make_shared<select_content::Filter>(pageSelectionAccessor)),
       m_pageLayoutFilter(std::make_shared<page_layout::Filter>(pages, pageSelectionAccessor)),
       m_outputFilter(std::make_shared<output::Filter>(pageSelectionAccessor)) {
@@ -21,6 +22,9 @@ StageSequence::StageSequence(const std::shared_ptr<ProjectPages>& pages,
 
   m_deskewFilterIdx = static_cast<int>(m_filters.size());
   m_filters.emplace_back(m_deskewFilter);
+
+  m_holePunchFilterIdx = static_cast<int>(m_filters.size());
+  m_filters.emplace_back(m_holePunchFilter);
 
   m_selectContentFilterIdx = static_cast<int>(m_filters.size());
   m_filters.emplace_back(m_selectContentFilter);
