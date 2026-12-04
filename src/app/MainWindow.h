@@ -186,6 +186,8 @@ class MainWindow : public QMainWindow, private FilterUiInterface, private Ui::Ma
 
   void reloadCurrentPage();
 
+  void exportPdfTriggered();
+
  private:
   class PageSelectionProviderImpl;
 

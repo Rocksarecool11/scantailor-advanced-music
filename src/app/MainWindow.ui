@@ -93,6 +93,8 @@
     <addaction name="actionSaveProject"/>
     <addaction name="actionSaveProjectAs"/>
     <addaction name="separator"/>
+    <addaction name="actionExportPdf"/>
+    <addaction name="separator"/>
     <addaction name="actionCloseProject"/>
     <addaction name="separator"/>
     <addaction name="actionQuit"/>
@@ -1457,6 +1459,14 @@ QToolButton:pressed {
    </property>
    <property name="shortcut">
     <string notr="true">F5</string>
+   </property>
+   <property name="autoRepeat">
+    <bool>false</bool>
+   </property>
+  </action>
+  <action name="actionExportPdf">
+   <property name="text">
+    <string>Export Cleaned PDF(s) ...</string>
    </property>
    <property name="autoRepeat">
     <bool>false</bool>

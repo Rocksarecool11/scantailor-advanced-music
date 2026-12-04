@@ -39,6 +39,7 @@
 #include "TaskStatus.h"
 #include "ThumbnailPixmapCache.h"
 #include "Utils.h"
+#include "PdfWriter.h"
 
 using namespace imageproc;
 using namespace dewarping;
@@ -371,7 +372,7 @@ FilterResultPtr Task::process(const TaskStatus& status, const FilterData& data, 
       QFile::remove(backgroundFilePath);
     }
 
-    if (!TiffWriter::writeImage(outFilePath, outImg)) {
+if (!TiffWriter::writeImage(outFilePath, outImg)) {
       invalidateParams = true;
     } else {
       deleteMutuallyExclusiveOutputFiles();

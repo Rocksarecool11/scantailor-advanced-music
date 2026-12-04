@@ -8,12 +8,16 @@
 
 #include <QDir>
 #include <QFileDialog>
+#include <QFile>
+#include <QFileInfo>
 #include <QFileSystemModel>
+#include <QMap>
 #include <QMessageBox>
 #include <QResource>
 #include <QScrollBar>
 #include <QSortFilterProxyModel>
 #include <QStackedLayout>
+#include <QStringList>
 #include <QtWidgets/QInputDialog>
 #include <boost/lambda/lambda.hpp>
 #include <memory>
@@ -39,6 +43,7 @@
 #include "PageOrientationPropagator.h"
 #include "PageSelectionAccessor.h"
 #include "PageSequence.h"
+#include "PdfExporter.h"
 #include "ProcessingIndicationWidget.h"
 #include "ProcessingTaskQueue.h"
 #include "ProjectCreationContext.h"
@@ -258,6 +263,7 @@ MainWindow::MainWindow()
   connect(diminishThumbnailsBtn, &QPushButton::clicked, diminishThumbnails);
   connect(actionMagnifyThumbnails, &QAction::triggered, magnifyThumbnails);
   connect(actionDiminishThumbnails, &QAction::triggered, diminishThumbnails);
+  connect(actionExportPdf, &QAction::triggered, this, &MainWindow::exportPdfTriggered);
   connect(actionReloadPage, SIGNAL(triggered(bool)), SLOT(reloadCurrentPage()));
 
   connect(actionSwitchFilter1, SIGNAL(triggered(bool)), SLOT(switchFilter1()));
@@ -2128,4 +2134,69 @@ void MainWindow::reloadCurrentPage() {
     return;
 
   updateMainArea();
+}
+void MainWindow::exportPdfTriggered() {
+  if (!isProjectLoaded()) {
+    return;
+  }
+
+  const PageSequence sequence(m_thumbSequence->toPageSequence());
+  if (sequence.numPages() == 0) {
+    QMessageBox::warning(this, tr("Export PDF"), tr("No pages available to export."));
+    return;
+  }
+
+  // Group processed output page paths by their original input source file
+  // Key: original file path (e.g. /path/to/ScoreA.pdf)
+  // Value: list of cleaned output TIFF files for that score
+  QMap<QString, QStringList> scoreGroups;
+
+  for (const PageInfo& pageInfo : sequence) {
+    const QString outFilePath = m_outFileNameGen.filePathFor(pageInfo.id());
+    if (QFile::exists(outFilePath)) {
+      // Get the original input file path this page was created from
+      const QString originalFilePath = pageInfo.id().imageId().filePath();
+      scoreGroups[originalFilePath].append(outFilePath);
+    }
+  }
+
+  if (scoreGroups.isEmpty()) {
+    QMessageBox::warning(
+        this, tr("Export PDF"),
+        tr("No processed pages found. Please run batch processing on the Output stage first."));
+    return;
+  }
+
+  int exportedCount = 0;
+  QStringList errors;
+
+  // Process each original PDF/document separately
+  for (auto it = scoreGroups.begin(); it != scoreGroups.end(); ++it) {
+    const QString& originalSourceFile = it.key();
+    const QStringList& pagesForThisPdf = it.value();
+
+    const QFileInfo origInfo(originalSourceFile);
+
+    // Save to the output folder using the original name + "_clean.pdf"
+    const QString destPdfPath
+        = m_outFileNameGen.outDir() + "/" + origInfo.completeBaseName() + "_clean.pdf";
+
+    QString errorMsg;
+    if (PdfExporter::exportPages(pagesForThisPdf, destPdfPath, &errorMsg)) {
+      ++exportedCount;
+    } else {
+      errors.append(QString("%1: %2").arg(origInfo.fileName(), errorMsg));
+    }
+  }
+
+
+  if (!errors.isEmpty()) {
+    QMessageBox::warning(this, tr("Export Warnings"), errors.join("\n"));
+  } else {
+    QMessageBox::information(
+        this, tr("Export Complete"),
+        tr("Successfully exported %1 PDF document(s) to:\n%2")
+            .arg(exportedCount)
+            .arg(m_outFileNameGen.outDir()));
+  }
 }

@@ -47,6 +47,8 @@ set(common_sources
     ImageMetadataLoader.cpp ImageMetadataLoader.h
     TiffReader.cpp TiffReader.h
     TiffWriter.cpp TiffWriter.h
+    PdfWriter.cpp PdfWriter.h
+    PdfExporter.cpp PdfExporter.h
     PdfMetadataLoader.cpp PdfMetadataLoader.h
     PdfReader.cpp PdfReader.h
     PngMetadataLoader.cpp PngMetadataLoader.h
