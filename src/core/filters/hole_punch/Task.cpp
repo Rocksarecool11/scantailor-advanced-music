@@ -55,7 +55,7 @@ class Task::UiUpdater : public FilterResult {
     }
 
     OptionsWidget* const optWidget = m_filter->optionsWidget();
-    optWidget->postUpdateUI(m_uiData);
+    optWidget->postUpdateUI (m_uiData);
     ui->setOptionsWidget(optWidget, ui->KEEP_OWNERSHIP);
 
     auto* view = new BasicImageView(m_image, m_downscaledImage);

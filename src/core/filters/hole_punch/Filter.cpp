@@ -16,6 +16,8 @@
 #include "ProjectReader.h"
 #include "ProjectWriter.h"
 #include "Task.h"
+#include "Thumbnail.h"
+#include "IncompleteThumbnail.h"
 
 namespace hole_punch {
 

@@ -3,6 +3,7 @@
 
 #include "OptionsWidget.h"
 
+#include <cmath> 
 #include <algorithm>
 #include <QButtonGroup>
 #include <QListWidget>
@@ -75,11 +76,13 @@ void OptionsWidget::modeChanged(const bool autoMode) {
   const Mode newMode = autoMode ? Mode::AUTO : Mode::MANUAL;
   updateModeIndication(newMode);
   commitCurrentParams();
+  emit invalidateThumbnail(m_pageId);   
   emit reloadRequested();
 }
 
 void OptionsWidget::sensitivitySliderChanged(const int) {
   commitCurrentParams();
+  emit invalidateThumbnail(m_pageId);   
   emit reloadRequested();
 }
 
@@ -99,6 +102,7 @@ void OptionsWidget::punchConfirmationChanged(QListWidgetItem* const item) {
   punches[static_cast<std::size_t>(index)].confirmed = item->checkState() == Qt::Checked;
   params->setDetectedPunches(punches);
   m_settings->setPageParams(m_pageId, *params);
+  emit invalidateThumbnail(m_pageId);   
   emit reloadRequested();
 }
 
@@ -177,6 +181,7 @@ void OptionsWidget::setupUiConnections() {
   m_connectionManager.addConnection(
       connect(detectedPunchesList, &QListWidget::itemChanged, this, &OptionsWidget::punchConfirmationChanged));
 
+
   // Apply To... button connection
   m_connectionManager.addConnection(
       connect(applyToBtn, &QPushButton::clicked, [this]() {
@@ -189,12 +194,12 @@ void OptionsWidget::setupUiConnections() {
       }));
 }
 
-float OptionsWidget::sliderToSensitivity(const int sliderValue) {
-  return static_cast<float>(sliderValue) / 100.0f;
+int OptionsWidget::sensitivityToSlider(const float sensitivity) {
+  return static_cast<int>(std::round(sensitivity * 100.0f));
 }
 
-int OptionsWidget::sensitivityToSlider(const float sensitivity) {
-  return static_cast<int>(std::clamp(sensitivity, 0.0f, 1.0f) * 100.0f + 0.5f);
+float OptionsWidget::sliderToSensitivity(const int sliderValue) {
+  return static_cast<float>(sliderValue) / 100.0f;
 }
 
 }  // namespace hole_punch

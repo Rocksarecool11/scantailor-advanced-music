@@ -15,6 +15,9 @@
 
 class QString;
 class PageSelectionAccessor;
+class ThumbnailPixmapCache;
+class ThumbnailBase;
+class QSizeF;
 
 namespace select_content {
 class Task;

@@ -9,7 +9,8 @@ set(sources
     Filter.cpp Filter.h
     OptionsWidget.cpp OptionsWidget.h
     Settings.cpp Settings.h
-    Task.cpp Task.h)
+    Task.cpp Task.h
+    Thumbnail.cpp Thumbnail.h)
 
 add_library(hole_punch STATIC ${sources} ${ui_files})
 

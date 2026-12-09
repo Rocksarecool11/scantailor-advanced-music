@@ -3,8 +3,13 @@
 
 #include "CacheDrivenTask.h"
 
+#include <memory>
+#include <utility>
+
 #include "PageInfo.h"
 #include "Settings.h"
+#include "ThumbnailBase.h"
+#include "ThumbnailCollector.h"
 #include "filters/select_content/CacheDrivenTask.h"
 
 namespace hole_punch {
@@ -16,10 +21,16 @@ CacheDrivenTask::CacheDrivenTask(std::shared_ptr<Settings> settings,
 CacheDrivenTask::~CacheDrivenTask() = default;
 
 void CacheDrivenTask::process(const PageInfo& pageInfo,
-                               AbstractFilterDataCollector* collector,
-                               const ImageTransformation& xform) {
+                              AbstractFilterDataCollector* collector,
+                              const ImageTransformation& xform) {
   if (m_nextTask) {
     m_nextTask->process(pageInfo, collector, xform);
+    return;
+  }
+
+  if (auto* thumbCol = dynamic_cast<ThumbnailCollector*>(collector)) {
+    thumbCol->processThumbnail(std::unique_ptr<QGraphicsItem>(
+        new ThumbnailBase(thumbCol->thumbnailCache(), thumbCol->maxLogicalThumbSize(), pageInfo.imageId(), xform)));
   }
 }
 
