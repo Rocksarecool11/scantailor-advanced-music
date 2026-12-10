@@ -1,0 +1,9 @@
+
+[Desktop Entry]
+Type=Application
+Name=ScanTailor Advanced Music
+Comment=Interactive post-processing tool for scanned pages and sheet music
+Exec=scantailor
+Icon=scantailor
+Categories=Graphics;Scanning;
+Terminal=false
