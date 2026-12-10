@@ -46,7 +46,8 @@ jobs:
             --appdir AppDir \
             --plugin qt \
             --desktop-file packaging/scantailor.desktop \
-            --icon-file packaging/scantailor.png \
+            --icon-file packaging/scantailor.svg \
+            --icon-file packaging/scantailor.svg \
             --output appimage
           mv ScanTailor*.AppImage ScanTailor-Advanced-Music-x86_64.AppImage
 
