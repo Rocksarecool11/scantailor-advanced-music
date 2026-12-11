@@ -33,4 +33,87 @@ jobs:
 
       - name: Download linuxdeploy
         run: |
-          curl -L -o linuxdeploy-x86_64.AppImage https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxde
+          curl -L -o linuxdeploy-x86_64.AppImage https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl -L -o linuxdeploy-plugin-qt-x86_64.AppImage https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x linuxdeploy*.AppImage
+
+      - name: Create AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          QMAKE: /usr/lib/qt5/bin/qmake
+        run: |
+          ./linuxdeploy-x86_64.AppImage \
+            --appdir AppDir \
+            --plugin qt \
+            --desktop-file packaging/scantailor.desktop \
+            --icon-file packaging/scantailor.svg \
+            --output appimage
+          mv ScanTailor*.AppImage ScanTailor-Advanced-Music-x86_64.AppImage
+
+      - name: Upload AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: ScanTailor-Advanced-Music-x86_64.AppImage
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Qt5
+        uses: jurplel/install-qt-action@v3
+        with:
+          version: '5.15.2'
+          arch: 'win64_msvc2019_64'
+
+      - name: Install Dependencies (vcpkg)
+        run: |
+          vcpkg install tiff libpng libjpeg-turbo zlib boost-unit-test-framework boost-prg-exec-monitor poppler[qt] --triplet x64-windows
+
+      - name: Configure CMake
+        run: |
+          cmake -B build -S . `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Bundle DLLs & Create Zip
+        shell: powershell
+        run: |
+          $exe = (Get-ChildItem -Path build -Filter "scantailor.exe" -Recurse | Select-Object -First 1).FullName
+          if (-not $exe) { throw "scantailor.exe not found in build directory!" }
+          $binDir = Split-Path -Parent $exe
+          Write-Host "Found executable at: $exe"
+          windeployqt.exe $exe --no-translations --compiler-runtime
+          Compress-Archive -Path "$binDir\*" -DestinationPath ScanTailor-Advanced-Music-Win64.zip
+
+      - name: Upload Windows Zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: ScanTailor-Advanced-Music-Win64.zip
+
+  release:
+    needs: [build-linux, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download All Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/ScanTailor-Advanced-Music-x86_64.AppImage
+            artifacts/ScanTailor-Advanced-Music-Win64.zip
