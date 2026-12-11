@@ -73,7 +73,7 @@ jobs:
           arch: 'win64_msvc2019_64'
 
       - name: Install Dependencies (vcpkg)
-        run: vcpkg install boost-core tiff poppler[qt5] --triplet x64-windows
+        run: vcpkg install boost-core tiff poppler[qt] --triplet x64-windows
 
       - name: Configure CMake
         run: |
