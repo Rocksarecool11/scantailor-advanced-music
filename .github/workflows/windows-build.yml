@@ -80,7 +80,7 @@ jobs:
         run: |
           & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install `
             tiff libpng libjpeg-turbo zlib `
-            boost-unit-test-framework boost-prg-exec-monitor `
+            boost-test `
             poppler[qt] `
             --triplet x64-windows
 
