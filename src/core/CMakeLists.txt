@@ -1,7 +1,7 @@
 set(common_ui_files
     ErrorWidget.ui)
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(POPPLER_QT5 REQUIRED IMPORTED_TARGET poppler-qt5)
+pkg_check_modules(POPPLER_CPP REQUIRED IMPORTED_TARGET poppler-cpp)
 set(common_sources
     Application.cpp Application.h
     BackgroundExecutor.cpp BackgroundExecutor.h
@@ -129,8 +129,8 @@ target_link_libraries(
     PUBLIC Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Xml Qt5::Network Qt5::OpenGL Qt5::Svg
     imageproc zones
     fix_orientation page_split deskew hole_punch select_content page_layout output
-    PkgConfig::POPPLER_QT5)
-target_include_directories(core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" ${POPPLER_QT5_INCLUDE_DIRS})
+    PkgConfig::POPPLER_CPP)
+target_include_directories(core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" ${POPPLER_CPP_INCLUDE_DIRS})
 set_target_properties(core PROPERTIES AUTOUIC ON)
 
 translation_sources(scantailor ${common_sources} ${common_ui_files})
