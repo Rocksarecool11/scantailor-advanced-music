@@ -21,7 +21,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential cmake git file curl \
             libboost-dev libboost-test-dev libjpeg-dev libpng-dev libtiff-dev \
-            libzstd-dev libopenjp2-7-dev libpoppler-qt5-dev \
+            libzstd-dev libopenjp2-7-dev libpoppler-cpp-dev \
             qtbase5-dev qttools5-dev qttools5-dev-tools \
             libqt5svg5-dev libqt5opengl5-dev libqt5xmlpatterns5-dev
 
@@ -81,7 +81,7 @@ jobs:
           & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install `
             tiff libpng libjpeg-turbo zlib `
             boost `
-            poppler[qt] `
+            poppler `
             --triplet x64-windows
 
       - name: Configure CMake

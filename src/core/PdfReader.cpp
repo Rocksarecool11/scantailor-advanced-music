@@ -3,8 +3,11 @@
 
 #include "PdfReader.h"
 
-#include <poppler/qt5/poppler-qt5.h>
+#include <poppler/cpp/poppler-document.h>
+#include <poppler/cpp/poppler-page.h>
+#include <poppler/cpp/poppler-page-renderer.h>
 #include <QSettings>
+#include <cstring>
 
 int PdfReader::s_defaultDpi = 0;
 
@@ -36,23 +39,40 @@ QImage PdfReader::readImage(const QString& filePath, const int pageNum, int dpi)
     dpi = defaultDpi();
   }
 
-  std::unique_ptr<Poppler::Document> doc(Poppler::Document::load(filePath));
-  if (!doc || doc->isLocked() || pageNum < 0 || pageNum >= doc->numPages()) {
+  std::unique_ptr<poppler::document> doc(
+      poppler::document::load_from_file(filePath.toStdString()));
+  if (!doc || doc->is_encrypted() || pageNum < 0 || pageNum >= doc->pages()) {
     return QImage();
   }
 
-  std::unique_ptr<Poppler::Page> page(doc->page(pageNum));
+  std::unique_ptr<poppler::page> page(doc->create_page(pageNum));
   if (!page) {
     return QImage();
   }
 
-  // Render the PDF page to a QImage at the chosen DPI
-  QImage img = page->renderToImage(dpi, dpi);
-  if (!img.isNull()) {
-    // Convert DPI to dots-per-meter so ScanTailor knows the exact physical dimensions
-    const int dpm = qRound(dpi / 0.0254);
-    img.setDotsPerMeterX(dpm);
-    img.setDotsPerMeterY(dpm);
+  poppler::page_renderer renderer;
+  renderer.set_image_format(poppler::image::format_rgb24);
+  renderer.set_render_hint(poppler::page_renderer::antialiasing, true);
+  renderer.set_render_hint(poppler::page_renderer::text_antialiasing, true);
+  poppler::image rendered = renderer.render_page(page.get(), dpi, dpi);
+  if (!rendered.is_valid()) {
+    return QImage();
   }
+
+  QImage img(rendered.width(), rendered.height(), QImage::Format_RGB888);
+  if (img.isNull()) {
+    return QImage();
+  }
+  for (int y = 0; y < rendered.height(); ++y) {
+    std::memcpy(
+        img.scanLine(y),
+        rendered.const_data() + y * rendered.bytes_per_row(),
+        rendered.width() * 3);
+  }
+
+  // Convert DPI to dots-per-meter so ScanTailor knows the exact physical dimensions
+  const int dpm = qRound(dpi / 0.0254);
+  img.setDotsPerMeterX(dpm);
+  img.setDotsPerMeterY(dpm);
   return img;
 }

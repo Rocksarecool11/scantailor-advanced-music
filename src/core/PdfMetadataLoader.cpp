@@ -5,7 +5,8 @@
 #include "PdfMetadataLoader.h"
 
 #include <QIODevice>
-#include <poppler/qt5/poppler-qt5.h>
+#include <poppler/cpp/poppler-document.h>
+#include <poppler/cpp/poppler-page.h>
 
 #include "ImageMetadata.h"
 
@@ -20,26 +21,27 @@ ImageMetadataLoader::Status PdfMetadataLoader::loadMetadata(
     return GENERIC_ERROR;
   }
 
-  std::unique_ptr<Poppler::Document> doc(Poppler::Document::loadFromData(data));
-  if (!doc || doc->isLocked()) {
+  std::unique_ptr<poppler::document> doc(
+      poppler::document::load_from_raw_data(data.constData(), data.size()));
+  if (!doc || doc->is_encrypted()) {
     return GENERIC_ERROR;
   }
 
-  const int pageCount = doc->numPages();
+  const int pageCount = doc->pages();
   if (pageCount <= 0) {
     return NO_IMAGES;
   }
 
   constexpr int targetDpi = 300;
   for (int i = 0; i < pageCount; ++i) {
-    std::unique_ptr<Poppler::Page> page(doc->page(i));
+    std::unique_ptr<poppler::page> page(doc->create_page(i));
     if (!page) {
       return GENERIC_ERROR;
     }
 
-    const QSizeF pageSizePts = page->pageSizeF();
-    const int widthPx = qRound(pageSizePts.width() / 72.0 * targetDpi);
-    const int heightPx = qRound(pageSizePts.height() / 72.0 * targetDpi);
+    const poppler::rectf pageRect = page->page_rect();
+    const int widthPx = qRound(pageRect.width() / 72.0 * targetDpi);
+    const int heightPx = qRound(pageRect.height() / 72.0 * targetDpi);
     out(ImageMetadata(QSize(widthPx, heightPx), Dpi(targetDpi, targetDpi)));
   }
 
